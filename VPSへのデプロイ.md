@@ -10,7 +10,7 @@
 | `example.com` | 公開するドメイン（VPS の IP アドレスを指す A レコード（IPv6 なら AAAA）を DNS に作っておく） |
 | `/arcade/` | 置くパス。ドメインの直下（`https://example.com/`）に置くこともできます（[ドメインの直下に置く](#ドメインの直下に置くとき)） |
 | `8791` | アプリが待ち受けるポート（`127.0.0.1` だけ。外には開けない） |
-| `0.7.0` | 版（リポジトリの `package.json` の `version`） |
+| `0.7.1` | 版（リポジトリの `package.json` の `version`） |
 
 ## 0. 用意するもの
 
@@ -27,7 +27,7 @@ npm ci
 npm run package
 ```
 
-- `release/virtual-arcade-0.7.0.tar.gz` と、その SHA-256 の値が書かれた `.sha256` ができます。
+- `release/virtual-arcade-0.7.1.tar.gz` と、その SHA-256 の値が書かれた `.sha256` ができます。
 - tar の中身はそのまま動く形です（`server.js`・`lib/app.js`・`public/`・`tools/hash-admin.mjs`・`deploy/`）。**サーバで `npm install` は要りません。**
 - 店内の BGM に自分の曲を足すときは、`npm run package` の前に `data/bgm/` に置きます（置き方と権利の注意は `data/bgm/README.md`）。置かなくても、ブラウザの中で合成するオリジナル曲が流れます。
 
@@ -84,15 +84,15 @@ PC からサーバへ送ります（`scp`、Windows なら WinSCP など）。
 
 ```bash
 # PC で
-scp release/virtual-arcade-0.7.0.tar.gz you@example.com:~/
+scp release/virtual-arcade-0.7.1.tar.gz you@example.com:~/
 ```
 
 ```bash
 # サーバで
-sha256sum ~/virtual-arcade-0.7.0.tar.gz          # PC の release/….sha256 と同じ値か確かめる
-sudo tar -xzf ~/virtual-arcade-0.7.0.tar.gz -C /opt/virtual-arcade/releases --no-same-owner
-sudo chown -R root:root /opt/virtual-arcade/releases/virtual-arcade-0.7.0
-sudo ln -sfn /opt/virtual-arcade/releases/virtual-arcade-0.7.0 /opt/virtual-arcade/current
+sha256sum ~/virtual-arcade-0.7.1.tar.gz          # PC の release/….sha256 と同じ値か確かめる
+sudo tar -xzf ~/virtual-arcade-0.7.1.tar.gz -C /opt/virtual-arcade/releases --no-same-owner
+sudo chown -R root:root /opt/virtual-arcade/releases/virtual-arcade-0.7.1
+sudo ln -sfn /opt/virtual-arcade/releases/virtual-arcade-0.7.1 /opt/virtual-arcade/current
 ```
 
 試しに起動して、答えが返るか確かめます（確かめたら Ctrl+C で止める）。
@@ -100,7 +100,7 @@ sudo ln -sfn /opt/virtual-arcade/releases/virtual-arcade-0.7.0 /opt/virtual-arca
 ```bash
 sudo -u virtual-arcade env HOST=127.0.0.1 PORT=8791 BASE_PATH=/arcade DB_PATH=/tmp/va-check.db \
   /opt/virtual-arcade/node/bin/node /opt/virtual-arcade/current/server.js
-# 別の端末で： curl -s http://127.0.0.1:8791/arcade/api/meta   → {"version":"0.7.0", … と返る
+# 別の端末で： curl -s http://127.0.0.1:8791/arcade/api/meta   → {"version":"0.7.1", … と返る
 sudo rm -f /tmp/va-check.db*
 ```
 
@@ -208,7 +208,7 @@ tar の `deploy/apache-arcade.inc` が使えます。https の `<VirtualHost *:4
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' https://example.com/arcade/          # 200
-curl -s https://example.com/arcade/api/meta; echo                              # {"version":"0.7.0", …
+curl -s https://example.com/arcade/api/meta; echo                              # {"version":"0.7.1", …
 curl -s -o /dev/null -w '%{http_code}\n' -m 3 --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
      -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://example.com/arcade/ws   # 101
 ```
@@ -232,5 +232,5 @@ git clone https://github.com/kijitora-no-hito/virtual_arcade.git ~/virtual_arcad
 cd ~/virtual_arcade
 PATH=/opt/virtual-arcade/node/bin:$PATH npm ci
 PATH=/opt/virtual-arcade/node/bin:$PATH npm run package
-ls release/          # virtual-arcade-0.7.0.tar.gz → 手順 3 の「サーバで」から
+ls release/          # virtual-arcade-0.7.1.tar.gz → 手順 3 の「サーバで」から
 ```
